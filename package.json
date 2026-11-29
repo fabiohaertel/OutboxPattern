@@ -1,0 +1,15 @@
+{
+  "name": "outbox-pattern",
+  "version": "0.1.0",
+  "description": "Visual demo and working example of the Transactional Outbox Pattern",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test --test-timeout=10000"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "MIT"
+}

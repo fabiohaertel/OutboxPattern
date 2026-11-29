@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outbox Pattern Live</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Transactional Outbox Pattern</h1>
+    <p class="lede">
+      The order and its <code>OrderCreated</code> event go into the database in <strong>one local transaction</strong>.
+      A separate relay reads the outbox table and publishes to Kafka, so the DB write and the event either both happen or neither does.
+    </p>
+  </header>
+
+  <main>
+    <section class="controls" aria-label="Controls">
+      <div class="field">
+        <label for="customer">Customer</label>
+        <input id="customer" type="text" maxlength="24">
+      </div>
+      <div class="field">
+        <label for="amount">Amount</label>
+        <input id="amount" type="number" min="1" step="1" value="42">
+      </div>
+      <button id="place" class="primary">Place order</button>
+      <button id="crash" class="danger" title="The service crashes after inserting the order, before COMMIT">Place order + crash before commit</button>
+      <button id="broker" class="toggle" aria-pressed="true">Kafka: UP</button>
+      <div class="field speed">
+        <label for="speed">Speed</label>
+        <input id="speed" type="range" min="0.5" max="3" step="0.25" value="1">
+      </div>
+    </section>
+
+    <div class="stage">
+      <canvas id="canvas" aria-label="Animated diagram of the outbox pattern" role="img"></canvas>
+    </div>
+
+    <section class="explain">
+      <div>
+        <h2>Try these</h2>
+        <ol>
+          <li><strong>Happy path.</strong> Place an order: the order row and outbox row commit together, then the relay publishes the event.</li>
+          <li><strong>Crash before commit.</strong> The transaction rolls back. Neither the order nor the event exists, so nothing reaches Kafka.</li>
+          <li><strong>Kafka down.</strong> Turn Kafka off and place orders. They still commit; the outbox rows wait as <em>pending</em> and the relay retries. Turn Kafka back on and the events drain in order.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>Event log</h2>
+        <ol id="log" class="log" reversed></ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
